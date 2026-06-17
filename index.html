@@ -282,6 +282,41 @@
       margin-top: 16px;
       line-height: 1.55;
     }
+
+    .en-note {
+      font-size: .81rem;
+      color: var(--clr-accent);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .step-desc {
+      font-size: .88rem;
+      color: var(--clr-muted);
+      margin-bottom: 18px;
+      line-height: 1.55;
+      border-left: 3px solid var(--clr-accent);
+      padding-left: 10px;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .preset-row label {
+      font-weight: 400;
+      font-size: .82rem;
+      color: var(--clr-muted);
+      white-space: nowrap;
+      margin-bottom: 0;
+    }
+    .preset-row select {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: .85rem;
+    }
   </style>
 </head>
 <body>
@@ -289,6 +324,9 @@
 <header>
   <h1>📡 BEMFV-Rechner</h1>
   <p>Interaktiver Assistent zur technischen Anzeige nach § 9 BEMFV für Funkamateure</p>
+  <p style="font-size:.84rem;color:var(--clr-accent);margin-top:5px;">
+    Interactive EMF calculator for German amateur radio operators – generates a ready-to-submit § 9 BEMFV declaration
+  </p>
 </header>
 
 <!-- Progress bar -->
@@ -299,9 +337,58 @@
   <div class="pb-step"        id="pb4">4 · Bericht</div>
 </div>
 
+<!-- English intro box -->
+<div class="card" style="max-width:760px;margin:0 auto 20px;background:#eaf4fb;border-color:var(--clr-accent);">
+  <p style="font-size:.9rem;color:#1a5276;line-height:1.65;">
+    <strong>ℹ️ What does this tool do?</strong><br>
+    In Germany, amateur radio operators must file a technical declaration (<em>Anzeige nach § 9 BEMFV</em>)
+    with the Federal Network Agency (<em>Bundesnetzagentur</em>) before transmitting whenever the
+    <strong>EIRP ≥ 10 W</strong> (Equivalent Isotropically Radiated Power).
+    This wizard calculates your EIRP and ERP, determines the required safety distances based on
+    ICNIRP/BNetzA exposure limits, checks compliance, and generates a complete German-language
+    report ready for submission. Fill in the four steps and export the final declaration as text or PDF.
+  </p>
+</div>
+
 <!-- ═══════════════════════════════════════════════════ STEP 1 -->
 <div class="card" id="step1">
   <h2><span class="step-badge">1</span>Sendeparameter erfassen</h2>
+  <p class="step-desc">
+    <strong>Step 1 – RF Parameters:</strong> Enter your transmitter output power, antenna gain, and feed-line loss.
+    The calculator derives <em>EIRP</em> (Equivalent Isotropically Radiated Power) and <em>ERP</em>
+    (Effective Radiated Power) and checks whether the 10 W EIRP declaration threshold is exceeded.
+  </p>
+
+  <!-- Band preset -->
+  <div class="form-group">
+    <label for="band-preset">Amateur Band / Amateurfunkband
+      <span class="hint">(Vorauswahl – setzt die Frequenz / selects frequency automatically)</span>
+    </label>
+    <select id="band-preset" onchange="setBandPreset(this.value)">
+      <option value="">– Select band to auto-fill frequency –</option>
+      <optgroup label="HF Bands">
+        <option value="1.85">160 m · 1.85 MHz</option>
+        <option value="3.65">80 m · 3.65 MHz</option>
+        <option value="5.3625">60 m · 5.363 MHz</option>
+        <option value="7.1">40 m · 7.1 MHz</option>
+        <option value="10.12">30 m · 10.12 MHz</option>
+        <option value="14.175">20 m · 14.175 MHz</option>
+        <option value="18.1">17 m · 18.1 MHz</option>
+        <option value="21.25">15 m · 21.25 MHz</option>
+        <option value="24.94">12 m · 24.94 MHz</option>
+        <option value="28.5">10 m · 28.5 MHz</option>
+      </optgroup>
+      <optgroup label="VHF / UHF / SHF Bands">
+        <option value="50.15">6 m · 50.15 MHz</option>
+        <option value="70.2">4 m · 70.2 MHz</option>
+        <option value="145.5">2 m · 145.5 MHz</option>
+        <option value="433.5">70 cm · 433.5 MHz</option>
+        <option value="1296.2">23 cm · 1296.2 MHz</option>
+        <option value="2320">13 cm · 2320 MHz</option>
+      </optgroup>
+    </select>
+    <div class="en-note">Choosing a band fills in a typical centre frequency – you can edit it freely afterwards.</div>
+  </div>
 
   <div class="row-2">
     <div class="form-group">
@@ -309,13 +396,44 @@
         <span class="hint">(MHz, z. B. 144)</span>
       </label>
       <input type="number" id="freq" min="0.1" step="0.001" placeholder="z. B. 144.3" />
+      <div class="en-note">Operating frequency in MHz. Used to look up the ICNIRP exposure limit S<sub>limit</sub>.</div>
     </div>
     <div class="form-group">
       <label for="ptx">Sendeleistung P<sub>tx</sub>
         <span class="hint">(Watt am Antennenanschluss)</span>
       </label>
       <input type="number" id="ptx" min="0" step="0.1" placeholder="z. B. 100" />
+      <div class="en-note">Transmitter output power in Watts measured at the antenna socket (after the final PA stage).</div>
     </div>
+  </div>
+
+  <!-- Antenna preset -->
+  <div class="form-group">
+    <label for="ant-preset">Antennen-Vorauswahl / Antenna preset
+      <span class="hint">(setzt Gewinn automatisch / pre-fills gain)</span>
+    </label>
+    <select id="ant-preset" onchange="setAntennaPreset(this.value)">
+      <option value="">– Select antenna type to pre-fill gain –</option>
+      <optgroup label="Wire / Dipole Antennas">
+        <option value="2.15|dBi">Half-wave dipole (λ/2) · 2.15 dBi (0 dBd)</option>
+        <option value="3.0|dBi">Ground plane / λ/4 vertical · 3.0 dBi (0.85 dBd)</option>
+        <option value="5.15|dBi">5/8 λ vertical · 5.15 dBi (3.0 dBd)</option>
+        <option value="0|dBi">Isotropic reference (0 dBi) – theoretical</option>
+      </optgroup>
+      <optgroup label="Yagi / Directional Antennas">
+        <option value="7.15|dBi">2-element Yagi · 7.15 dBi (5.0 dBd)</option>
+        <option value="8.15|dBi">3-element Yagi · 8.15 dBi (6.0 dBd)</option>
+        <option value="10.2|dBi">5-element Yagi · 10.2 dBi (8.05 dBd)</option>
+        <option value="11.5|dBi">7-element Yagi · 11.5 dBi (9.35 dBd)</option>
+        <option value="13.0|dBi">10-element Yagi · 13.0 dBi (10.85 dBd)</option>
+        <option value="16.0|dBi">16-element Yagi · 16.0 dBi (13.85 dBd)</option>
+      </optgroup>
+      <optgroup label="Other">
+        <option value="2.15|dBi">Quad (1 element) · ~2.15 dBi</option>
+        <option value="9.0|dBi">Small dish / parabolic · ~9 dBi (example)</option>
+      </optgroup>
+    </select>
+    <div class="en-note">Selecting a preset fills the gain field below. You can still enter a custom value.</div>
   </div>
 
   <div class="row-2">
@@ -330,13 +448,53 @@
           <option value="dBd">dBd</option>
         </select>
       </div>
+      <div class="en-note">Antenna gain. dBi = relative to isotropic radiator; dBd = relative to dipole (dBi = dBd + 2.15). Use the antenna data sheet.</div>
     </div>
     <div class="form-group">
       <label for="lloss">Kabelverlust L<sub>loss</sub>
         <span class="hint">(Kabel + Stecker, in dB)</span>
       </label>
       <input type="number" id="lloss" min="0" step="0.1" placeholder="z. B. 2.5" value="0" />
+      <div class="en-note">Total feed-line loss (coax cable + connectors) in dB. Higher loss = lower effective radiated power.</div>
     </div>
+  </div>
+
+  <!-- Cable type preset -->
+  <div class="form-group">
+    <label for="cable-preset">Kabeltyp-Vorauswahl / Cable type preset
+      <span class="hint">(setzt typischen Verlust / pre-fills typical loss)</span>
+    </label>
+    <select id="cable-preset" onchange="setCablePreset(this.value)">
+      <option value="">– Select cable type to pre-fill loss –</option>
+      <optgroup label="No cable / short run">
+        <option value="0|Keine Zuleitung (Direkteinspeisung)">No feed line / direct feed · 0 dB</option>
+      </optgroup>
+      <optgroup label="RG-58 (thin, flexible – higher loss)">
+        <option value="1.5|RG-58, ca. 5 m">RG-58, ~5 m at 145 MHz · ~1.5 dB</option>
+        <option value="3.0|RG-58, ca. 10 m">RG-58, ~10 m at 145 MHz · ~3.0 dB</option>
+        <option value="6.0|RG-58, ca. 20 m">RG-58, ~20 m at 145 MHz · ~6.0 dB</option>
+      </optgroup>
+      <optgroup label="RG-213 / H-100 (standard HF/VHF coax)">
+        <option value="0.5|RG-213, ca. 5 m">RG-213, ~5 m at 145 MHz · ~0.5 dB</option>
+        <option value="1.2|RG-213, ca. 10 m">RG-213, ~10 m at 145 MHz · ~1.2 dB</option>
+        <option value="1.8|RG-213, ca. 15 m">RG-213, ~15 m at 145 MHz · ~1.8 dB</option>
+        <option value="2.4|RG-213, ca. 20 m">RG-213, ~20 m at 145 MHz · ~2.4 dB</option>
+      </optgroup>
+      <optgroup label="H-155 / LMR-240 (low-loss VHF)">
+        <option value="0.5|H-155, ca. 5 m">H-155, ~5 m at 145 MHz · ~0.5 dB</option>
+        <option value="1.0|H-155, ca. 10 m">H-155, ~10 m at 145 MHz · ~1.0 dB</option>
+        <option value="1.5|H-155, ca. 15 m">H-155, ~15 m at 145 MHz · ~1.5 dB</option>
+      </optgroup>
+      <optgroup label="LMR-400 / H-2000 (low-loss, semi-rigid)">
+        <option value="0.4|LMR-400, ca. 10 m">LMR-400, ~10 m at 145 MHz · ~0.4 dB</option>
+        <option value="0.8|LMR-400, ca. 20 m">LMR-400, ~20 m at 145 MHz · ~0.8 dB</option>
+      </optgroup>
+      <optgroup label="7/8″ Heliax / Aircom Plus (very low loss)">
+        <option value="0.2|7/8&quot; Heliax, ca. 10 m">7/8″ Heliax, ~10 m at 145 MHz · ~0.2 dB</option>
+        <option value="0.4|7/8&quot; Heliax, ca. 20 m">7/8″ Heliax, ~20 m at 145 MHz · ~0.4 dB</option>
+      </optgroup>
+    </select>
+    <div class="en-note">Choosing a preset fills the loss (dB) field above and the cable description below. Loss values are typical at ~145 MHz – verify against your cable's data sheet, especially at HF where loss is lower.</div>
   </div>
 
   <div class="form-group">
@@ -344,12 +502,18 @@
       <span class="hint">(optional, für den Bericht)</span>
     </label>
     <input type="text" id="cable-desc" placeholder="z. B. RG-213, 15 m → ca. 2,5 dB Verlust bei 145 MHz" />
+    <div class="en-note">Free-text description of the feed line for the report (optional). Auto-filled by the preset above.</div>
   </div>
 
   <div class="info-formula">
+    <strong>Formulas / Formeln:</strong><br>
     EIRP [W] = P_tx × 10^((G_dBi − L_loss) / 10)<br>
     ERP  [W] = EIRP / 1.64<br>
-    Anzeigepflicht nach § 9 BEMFV: EIRP ≥ 10 W (= 6,1 W ERP)
+    Anzeigepflicht nach § 9 BEMFV: EIRP ≥ 10 W (= 6,1 W ERP)<br>
+    <span style="color:var(--clr-accent);font-style:italic;">
+      Declaration required under § 9 BEMFV when EIRP ≥ 10 W (≈ 6.1 W ERP relative to a half-wave dipole).
+      EIRP accounts for antenna gain and cable losses; ERP is normalised to a dipole reference.
+    </span>
   </div>
 
   <div id="step1-result"></div>
@@ -362,6 +526,12 @@
 <!-- ═══════════════════════════════════════════════════ STEP 2 -->
 <div class="card hidden" id="step2">
   <h2><span class="step-badge">2</span>Betriebsdaten &amp; Antennenstandort</h2>
+  <p class="step-desc">
+    <strong>Step 2 – Operating data &amp; site details:</strong> Select all emission modes you use, describe the
+    antenna installation, and provide the nearest distance to publicly accessible areas.
+    The <em>K</em> factor (duty cycle) accounts for the time-averaged power of each mode –
+    SSB voice is intermittent (K = 0.20) while FM and digital modes are continuous (K = 1.00).
+  </p>
 
   <div class="form-group">
     <label>Betriebsarten
@@ -374,26 +544,69 @@
       <label><input type="checkbox" value="FT8" id="mode-ft8" /> FT8/Data (K = 1,00)</label>
       <label><input type="checkbox" value="AM"  id="mode-am"  /> AM (K = 1,00)</label>
     </div>
+    <div class="en-note">
+      Select every mode you operate. K is the duty-cycle factor: SSB speech = 0.20 (short TX bursts),
+      CW = 0.50 (keyed on ~50 % of time), FM / FT8 / AM = 1.00 (continuous carrier).
+      The worst-case (highest K) mode determines the required safety distance.
+    </div>
   </div>
 
   <div class="row-2">
     <div class="form-group">
-      <label for="ant-type">Antennentyp / -beschreibung</label>
-      <input type="text" id="ant-type" placeholder="z. B. 5/8-λ Vertikal, Yagi 3-El." />
+      <label for="ant-type">Antennentyp / -beschreibung
+        <span class="hint">(Antenna type)</span>
+      </label>
+      <select id="ant-type">
+        <option value="">– Bitte wählen / please select –</option>
+        <optgroup label="Wire / Dipole Antennas">
+          <option value="Halbwellen-Dipol (λ/2)">Half-wave dipole (λ/2)</option>
+          <option value="Faltdipol (λ/2)">Folded dipole (λ/2)</option>
+          <option value="Vertikalantenne (λ/4 Ground Plane)">Vertical ground plane (λ/4)</option>
+          <option value="5/8-λ Vertikal">5/8 λ vertical</option>
+          <option value="End-Fed Half-Wave (EFHW)">End-fed half-wave (EFHW)</option>
+          <option value="Inverted-V Dipol">Inverted-V dipole</option>
+          <option value="Langdrahtantenne">Long-wire antenna</option>
+          <option value="Magnetic Loop">Magnetic loop</option>
+        </optgroup>
+        <optgroup label="Directional / Yagi Antennas">
+          <option value="Yagi, 2 Elemente">Yagi, 2 elements</option>
+          <option value="Yagi, 3 Elemente">Yagi, 3 elements</option>
+          <option value="Yagi, 4 Elemente">Yagi, 4 elements</option>
+          <option value="Yagi, 5 Elemente">Yagi, 5 elements</option>
+          <option value="Yagi, 7 Elemente">Yagi, 7 elements</option>
+          <option value="Yagi, 9 Elemente">Yagi, 9 elements</option>
+          <option value="Yagi, 10+ Elemente">Yagi, 10+ elements</option>
+          <option value="Quad-Loop (2 Elemente)">Quad loop, 2 elements</option>
+          <option value="Delta-Loop">Delta loop</option>
+          <option value="Parabolantenne / Dish">Parabolic dish</option>
+        </optgroup>
+        <optgroup label="Mobile / Portable">
+          <option value="Mobilantenne (λ/4 Dachkranz)">Mobile whip (λ/4 roof mount)</option>
+          <option value="Mobilantenne (5/8 λ)">Mobile whip (5/8 λ)</option>
+          <option value="Handgerät-Antenne (rubber duck)">Handheld rubber duck</option>
+        </optgroup>
+        <optgroup label="Other">
+          <option value="Sonstige Antenne (siehe Beschreibung)">Other – see surroundings field</option>
+        </optgroup>
+      </select>
+      <div class="en-note">Select the closest match; use the surroundings/description field (below) for details.</div>
     </div>
     <div class="form-group">
-      <label for="ant-location">Montageort der Antenne</label>
+      <label for="ant-location">Montageort der Antenne
+        <span class="hint">(Antenna mounting location)</span>
+      </label>
       <select id="ant-location">
-        <option value="">– bitte wählen –</option>
-        <option value="Dach (Flachdach)">Dach (Flachdach)</option>
-        <option value="Dach (Satteldach, First)">Dach (Satteldach, First)</option>
-        <option value="Balkon">Balkon</option>
-        <option value="Garten / Freifläche (Mast)">Garten / Freifläche (Mast)</option>
-        <option value="Fassade">Fassade</option>
-        <option value="Innenraum">Innenraum</option>
-        <option value="Mobil / Fahrzeug">Mobil / Fahrzeug</option>
-        <option value="Sonstiges">Sonstiges</option>
+        <option value="">– bitte wählen / please select –</option>
+        <option value="Dach (Flachdach)">Flat roof</option>
+        <option value="Dach (Satteldach, First)">Pitched roof / ridge</option>
+        <option value="Balkon">Balcony</option>
+        <option value="Garten / Freifläche (Mast)">Garden / open ground (mast)</option>
+        <option value="Fassade">Building facade</option>
+        <option value="Innenraum">Indoor (inside building)</option>
+        <option value="Mobil / Fahrzeug">Mobile / vehicle-mounted</option>
+        <option value="Sonstiges">Other</option>
       </select>
+      <div class="en-note">Where the antenna is physically mounted. Affects how safety distances are measured.</div>
     </div>
   </div>
 
@@ -403,32 +616,39 @@
         <span class="hint">(m)</span>
       </label>
       <input type="number" id="ant-height" min="0" step="0.5" placeholder="z. B. 8" />
+      <div class="en-note">Height of the antenna feed point above ground level in metres.</div>
     </div>
     <div class="form-group">
       <label for="nearest-public">Geringster Abstand zu öffentlich zugänglichen Bereichen
         <span class="hint">(m – Schätzwert)</span>
       </label>
       <input type="number" id="nearest-public" min="0" step="0.5" placeholder="z. B. 3" />
+      <div class="en-note">
+        Shortest distance (in metres) from the antenna to any publicly accessible area
+        (footpath, neighbour's window/garden, street, shared spaces).
+        This is compared against the calculated safety radius in Step 3.
+      </div>
     </div>
   </div>
 
   <div class="form-group">
     <label for="surroundings">Beschreibung der Umgebung / Nachbarbereich
-      <span class="hint">(Freitext für den Bericht)</span>
+      <span class="hint">(Freitext für den Bericht / free text for the report)</span>
     </label>
     <textarea id="surroundings" rows="3" placeholder="z. B. Nachbarfenster ca. 4 m entfernt, Bürgersteig ca. 6 m, Garten nicht öffentlich zugänglich."></textarea>
+    <div class="en-note">Describe nearby buildings, windows, footpaths, and any publicly accessible areas. This text appears verbatim in the declaration.</div>
   </div>
 
   <div class="form-group">
     <label for="callsign">Rufzeichen / Inhaber
-      <span class="hint">(für den Bericht)</span>
+      <span class="hint">(Call sign &amp; name – für den Bericht)</span>
     </label>
     <input type="text" id="callsign" placeholder="z. B. DL1ABC" />
   </div>
 
   <div class="form-group">
     <label for="address">Standortadresse
-      <span class="hint">(Straße, PLZ, Ort)</span>
+      <span class="hint">(Station address – Straße, PLZ, Ort)</span>
     </label>
     <input type="text" id="address" placeholder="z. B. Musterstraße 1, 12345 Musterstadt" />
   </div>
@@ -442,6 +662,13 @@
 <!-- ═══════════════════════════════════════════════════ STEP 3 -->
 <div class="card hidden" id="step3">
   <h2><span class="step-badge">3</span>Sicherheitsabstände (Ergebnisse)</h2>
+  <p class="step-desc">
+    <strong>Step 3 – Safety distances:</strong> The minimum safety radius around the antenna feed point is
+    calculated per emission mode using
+    <em>R = √(EIRP × K / (4π × S<sub>limit</sub>))</em>.
+    S<sub>limit</sub> is the ICNIRP/BNetzA general-public power-flux-density reference level for your frequency.
+    All distances must be compared against the nearest publicly accessible area entered in Step 2.
+  </p>
   <div id="step3-content"></div>
   <div class="steps-nav">
     <button class="btn btn-secondary" onclick="goStep(2)">◀ Zurück</button>
@@ -452,6 +679,12 @@
 <!-- ═══════════════════════════════════════════════════ STEP 4 -->
 <div class="card hidden" id="step4">
   <h2><span class="step-badge">4</span>Technischer Bericht – Anzeige nach § 9 BEMFV</h2>
+  <p class="step-desc">
+    <strong>Step 4 – Declaration report:</strong> The German-language declaration below contains all calculated
+    values and is formatted for submission to the <em>Bundesnetzagentur</em> (BNetzA).
+    Copy the text into the BNetzA online portal, or use <em>Print / Save as PDF</em> and upload it
+    as an attachment. You must also prepare and attach the site plans listed in the checklist below.
+  </p>
   <p style="font-size:.9rem;color:var(--clr-muted);margin-bottom:14px;">
     Kopieren Sie den nachfolgenden Text und fügen Sie ihn in Ihre Anzeige beim Antrag-Portal der
     Bundesnetzagentur ein oder drucken Sie ihn als Anlage aus.
@@ -556,6 +789,32 @@ const MODE_LABEL = {
   FT8: 'FT8 / Datenbetrieb',
   AM:  'AM (Amplitudenmodulation)'
 };
+
+// ─────────────────────────────────────────────────────────────────
+// Preset helpers
+// ─────────────────────────────────────────────────────────────────
+function setBandPreset(freqStr) {
+  if (!freqStr) return;
+  document.getElementById('freq').value = freqStr;
+}
+
+function setAntennaPreset(val) {
+  if (!val) return;
+  const [gainStr, unit] = val.split('|');
+  document.getElementById('gain').value = gainStr;
+  document.getElementById('gain-unit').value = unit;
+}
+
+function setCablePreset(val) {
+  if (!val) return;
+  const pipeIdx = val.indexOf('|');
+  const lossStr = val.substring(0, pipeIdx);
+  const desc    = val.substring(pipeIdx + 1);
+  document.getElementById('lloss').value      = lossStr;
+  document.getElementById('cable-desc').value = desc;
+  // Reset the preset selector so the user can change it again
+  // (the actual values are now in the fields)
+}
 
 // ─────────────────────────────────────────────────────────────────
 // Navigation helpers
@@ -931,7 +1190,10 @@ function resetAll() {
     const el = document.getElementById(id);
     if (el) el.value = id === 'lloss' ? '0' : '';
   });
-  document.getElementById('gain-unit').value = 'dBi';
+  document.getElementById('gain-unit').value    = 'dBi';
+  document.getElementById('band-preset').value  = '';
+  document.getElementById('ant-preset').value   = '';
+  document.getElementById('cable-preset').value = '';
   document.getElementById('step1-result').innerHTML = '';
   document.querySelector('#step1 .steps-nav').innerHTML =
     `<button class="btn btn-primary" onclick="calcStep1()">Berechnen &amp; weiter ▶</button>`;
@@ -939,12 +1201,13 @@ function resetAll() {
   ['ssb','cw','fm','ft8','am'].forEach(m => {
     document.getElementById(`mode-${m}`).checked = (m === 'ssb');
   });
-  ['ant-type','cable-desc','surroundings','callsign','address'].forEach(id => {
+  ['cable-desc','surroundings','callsign','address'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
+  document.getElementById('ant-type').value     = '';
   document.getElementById('ant-location').value = '';
-  document.getElementById('ant-height').value = '';
+  document.getElementById('ant-height').value   = '';
   document.getElementById('nearest-public').value = '';
 
   // Reset state
