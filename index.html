@@ -305,13 +305,13 @@
 
   <div class="row-2">
     <div class="form-group">
-      <label>Frequenz / Band
+      <label for="freq">Frequenz / Band
         <span class="hint">(MHz, z. B. 144)</span>
       </label>
       <input type="number" id="freq" min="0.1" step="0.001" placeholder="z. B. 144.3" />
     </div>
     <div class="form-group">
-      <label>Sendeleistung P<sub>tx</sub>
+      <label for="ptx">Sendeleistung P<sub>tx</sub>
         <span class="hint">(Watt am Antennenanschluss)</span>
       </label>
       <input type="number" id="ptx" min="0" step="0.1" placeholder="z. B. 100" />
@@ -320,19 +320,19 @@
 
   <div class="row-2">
     <div class="form-group">
-      <label>Antennengewinn
+      <label for="gain">Antennengewinn
         <span class="hint">(Einheit auswählen)</span>
       </label>
       <div style="display:flex;gap:8px;">
         <input type="number" id="gain" step="0.01" placeholder="z. B. 7.0" style="flex:1" />
-        <select id="gain-unit" style="width:90px;">
+        <select id="gain-unit" aria-label="Einheit des Antennengewinns" style="width:90px;">
           <option value="dBi">dBi</option>
           <option value="dBd">dBd</option>
         </select>
       </div>
     </div>
     <div class="form-group">
-      <label>Kabelverlust L<sub>loss</sub>
+      <label for="lloss">Kabelverlust L<sub>loss</sub>
         <span class="hint">(Kabel + Stecker, in dB)</span>
       </label>
       <input type="number" id="lloss" min="0" step="0.1" placeholder="z. B. 2.5" value="0" />
@@ -340,7 +340,7 @@
   </div>
 
   <div class="form-group">
-    <label>Kabeltyp / Leitungslänge
+    <label for="cable-desc">Kabeltyp / Leitungslänge
       <span class="hint">(optional, für den Bericht)</span>
     </label>
     <input type="text" id="cable-desc" placeholder="z. B. RG-213, 15 m → ca. 2,5 dB Verlust bei 145 MHz" />
@@ -378,11 +378,11 @@
 
   <div class="row-2">
     <div class="form-group">
-      <label>Antennentyp / -beschreibung</label>
+      <label for="ant-type">Antennentyp / -beschreibung</label>
       <input type="text" id="ant-type" placeholder="z. B. 5/8-λ Vertikal, Yagi 3-El." />
     </div>
     <div class="form-group">
-      <label>Montageort der Antenne</label>
+      <label for="ant-location">Montageort der Antenne</label>
       <select id="ant-location">
         <option value="">– bitte wählen –</option>
         <option value="Dach (Flachdach)">Dach (Flachdach)</option>
@@ -399,13 +399,13 @@
 
   <div class="row-2">
     <div class="form-group">
-      <label>Antennenhöhe über Boden
+      <label for="ant-height">Antennenhöhe über Boden
         <span class="hint">(m)</span>
       </label>
       <input type="number" id="ant-height" min="0" step="0.5" placeholder="z. B. 8" />
     </div>
     <div class="form-group">
-      <label>Geringster Abstand zu öffentlich zugänglichen Bereichen
+      <label for="nearest-public">Geringster Abstand zu öffentlich zugänglichen Bereichen
         <span class="hint">(m – Schätzwert)</span>
       </label>
       <input type="number" id="nearest-public" min="0" step="0.5" placeholder="z. B. 3" />
@@ -413,21 +413,21 @@
   </div>
 
   <div class="form-group">
-    <label>Beschreibung der Umgebung / Nachbarbereich
+    <label for="surroundings">Beschreibung der Umgebung / Nachbarbereich
       <span class="hint">(Freitext für den Bericht)</span>
     </label>
     <textarea id="surroundings" rows="3" placeholder="z. B. Nachbarfenster ca. 4 m entfernt, Bürgersteig ca. 6 m, Garten nicht öffentlich zugänglich."></textarea>
   </div>
 
   <div class="form-group">
-    <label>Rufzeichen / Inhaber
+    <label for="callsign">Rufzeichen / Inhaber
       <span class="hint">(für den Bericht)</span>
     </label>
     <input type="text" id="callsign" placeholder="z. B. DL1ABC" />
   </div>
 
   <div class="form-group">
-    <label>Standortadresse
+    <label for="address">Standortadresse
       <span class="hint">(Straße, PLZ, Ort)</span>
     </label>
     <input type="text" id="address" placeholder="z. B. Musterstraße 1, 12345 Musterstadt" />
