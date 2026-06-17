@@ -369,7 +369,7 @@
       <optgroup label="HF Bands">
         <option value="1.85">160 m · 1.85 MHz</option>
         <option value="3.65">80 m · 3.65 MHz</option>
-        <option value="5.3625">60 m · 5.363 MHz</option>
+        <option value="5.3625">60 m · 5.3625 MHz</option>
         <option value="7.1">40 m · 7.1 MHz</option>
         <option value="10.12">30 m · 10.12 MHz</option>
         <option value="14.175">20 m · 14.175 MHz</option>
@@ -795,12 +795,15 @@ const MODE_LABEL = {
 // ─────────────────────────────────────────────────────────────────
 function setBandPreset(freqStr) {
   if (!freqStr) return;
-  document.getElementById('freq').value = freqStr;
+  const el = document.getElementById('freq');
+  if (el) el.value = freqStr;
 }
 
 function setAntennaPreset(val) {
   if (!val) return;
-  const [gainStr, unit] = val.split('|');
+  const parts = val.split('|');
+  if (parts.length !== 2) return;
+  const [gainStr, unit] = parts;
   document.getElementById('gain').value = gainStr;
   document.getElementById('gain-unit').value = unit;
 }
@@ -808,12 +811,12 @@ function setAntennaPreset(val) {
 function setCablePreset(val) {
   if (!val) return;
   const pipeIdx = val.indexOf('|');
+  if (pipeIdx === -1) return;
   const lossStr = val.substring(0, pipeIdx);
   const desc    = val.substring(pipeIdx + 1);
   document.getElementById('lloss').value      = lossStr;
   document.getElementById('cable-desc').value = desc;
-  // Reset the preset selector so the user can change it again
-  // (the actual values are now in the fields)
+  document.getElementById('cable-preset').value = '';
 }
 
 // ─────────────────────────────────────────────────────────────────
